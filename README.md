@@ -90,6 +90,9 @@ Reports CPU arch, Termux/proot/root mode, and available tools. Root is detected
 only; the stack never runs `su` or changes system state. Core features work
 rootless on Termux native, proot Debian, and plain Linux.
 
+`phbsec.capabilities` reports the node/client role for each platform, including
+the iOS client-only case. It detects privileges and never escalates them.
+
 ## Hardening
 
 * The mesh `/phb/push` endpoint is rate limited (`PHB_MESH_RATE`, default
