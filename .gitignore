@@ -1,0 +1,13 @@
+
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+*.pmlq
+
+.env
+.env.*
+*.token
+gh_push_token
+*.pem
