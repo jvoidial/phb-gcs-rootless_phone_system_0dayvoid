@@ -1,0 +1,9 @@
+# Core security package (Ed25519 identity, ChaCha20-Poly1305 vault).
+PyNaCl>=1.5
+
+# Optional post-quantum signatures require the liboqs C library compiled first:
+#   git clone --depth 1 https://github.com/open-quantum-safe/liboqs
+#   cmake -S liboqs -B liboqs/build -DBUILD_SHARED_LIBS=ON && cmake --build liboqs/build -j
+#   export LD_LIBRARY_PATH=$PWD/liboqs/build/lib
+#   pip install liboqs-python
+# liboqs-python
