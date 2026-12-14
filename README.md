@@ -3,6 +3,14 @@
 Application-layer firewall, post-quantum identity, and encrypted dead-drop
 backups for the PHB mesh.
 
+## Install
+
+```bash
+pkg install python -y                # Termux
+cd phb-gcs-rootless_phone_system_0dayvoid
+pip install -r requirements.txt      # PyNaCl
+```
+
 ## Components
 
 * `phbsec/irondome.py` — IP blocklist (single addresses and CIDR), per-IP rate
