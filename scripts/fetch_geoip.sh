@@ -3,7 +3,7 @@
 # Usage: fetch_geoip.sh [CC ...]   (default: $PHB_GEO_BLOCK_COUNTRIES or "RU IR")
 set -u
 
-DIR="${PHB_GEOIP_DIR:-$HOME/.phb/state/geoip}"
+DIR="${PHB_GEOIP_DIR:-${PHB_HOME:-$HOME/.phb}/state/geoip}"
 COUNTRIES="${*:-${PHB_GEO_BLOCK_COUNTRIES:-RU IR}}"
 mkdir -p "$DIR"
 

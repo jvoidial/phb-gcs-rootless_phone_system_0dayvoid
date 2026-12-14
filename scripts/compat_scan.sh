@@ -4,7 +4,8 @@
 set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PY="${PHB_PYTHON:-python3}"
+PY="${PHB_PYTHON:-${PHB_HOME:-$HOME/.phb}/venv/bin/python}"
+[ -x "$PY" ] || PY=python3
 
 echo "PHB compatibility scan"
 echo "kernel : $(uname -srm 2>/dev/null || echo unknown)"

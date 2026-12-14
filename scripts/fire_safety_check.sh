@@ -3,7 +3,9 @@
 set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PY="${PHB_PYTHON:-python3}"
+PHB_HOME="${PHB_HOME:-$HOME/.phb}"
+PY="${PHB_PYTHON:-$PHB_HOME/venv/bin/python}"
+[ -x "$PY" ] || PY=python3
 status=0
 
 echo "[1/3] security self-test (geo RU/IR, Iron Dome, vault, identity, platforms)"
