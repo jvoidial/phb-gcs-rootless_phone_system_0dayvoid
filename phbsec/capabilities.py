@@ -6,6 +6,7 @@ them. Sandboxed platforms such as iOS report client-only capabilities.
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import sys
@@ -45,7 +46,7 @@ def capabilities() -> dict:
         notes.append("Termux native: sqlite-vec needs proot Debian")
     if r["root"]:
         notes.append("root detected; no feature requires it")
-    else:
+    elif not ios:
         notes.append("rootless; all core features available")
 
     return {
@@ -64,3 +65,12 @@ def capabilities() -> dict:
         },
         "notes": notes,
     }
+
+
+def main() -> int:
+    print(json.dumps(capabilities(), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -49,8 +49,27 @@ Requires a local IPFS daemon (`ipfs daemon`) reachable at `PHB_IPFS_API`
 
 ## Geo-blocking (optional)
 
-Iron Dome can reject requests from selected countries by matching the client IP
-against country CIDR lists.
+Blocks client IPs by country at the API middleware. Lists are plain CIDR files,
+so you control exactly what is blocked.
+
+```bash
+bash scripts/fetch_geoip.sh RU IR        # writes ~/.phb/state/geoip/{ru,ir}.txt
+export PHB_GEO_BLOCK=1
+export PHB_GEO_BLOCK_COUNTRIES=RU,IR
+```
+
+Blocked clients get `403 {"error": "geo_blocked"}`. This is range-based and
+best-effort: VPNs and proxies bypass it, and shared ranges can affect legitimate
+users. Refresh the lists periodically.
+
+Run the whole security drill:
+
+```bash
+bash scripts/fire_safety_check.sh
+```
+
+It checks RU/IR ranges, Iron Dome, the vault, identity signatures, the
+Android/iOS role split, secrets, and the test suite.
 
 ```bash
 scripts/fetch_geoip.sh RU IR          # download IPv4 ranges to ~/.phb/state/geoip

@@ -8,6 +8,7 @@ class EnvironmentTests(unittest.TestCase):
     def tearDown(self):
         os.environ.pop("PHB_ROOT", None)
         os.environ.pop("PHB_HOME", None)
+        os.environ.pop("PHB_TERMUX", None)
 
     def test_report_shape(self):
         r = environment.report()
@@ -29,6 +30,11 @@ class EnvironmentTests(unittest.TestCase):
     def test_phb_home_override(self):
         os.environ["PHB_HOME"] = "/tmp/phb-env-test"
         self.assertEqual(environment.phb_home(), "/tmp/phb-env-test")
+
+    def test_termux_override(self):
+        os.environ["PHB_TERMUX"] = "1"
+        self.assertTrue(environment.in_termux())
+        self.assertTrue(environment.report()["termux"])
 
     def test_tools_is_mapping(self):
         t = environment.tools()

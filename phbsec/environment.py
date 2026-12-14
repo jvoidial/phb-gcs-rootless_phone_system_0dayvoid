@@ -26,6 +26,8 @@ def arch() -> str:
 
 
 def in_termux() -> bool:
+    if os.environ.get("PHB_TERMUX") == "1":
+        return True
     return "com.termux" in os.environ.get("PREFIX", "") or os.path.isdir(
         "/data/data/com.termux/files/usr"
     )
