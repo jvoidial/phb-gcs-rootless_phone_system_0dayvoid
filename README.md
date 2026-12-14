@@ -71,6 +71,15 @@ Limits to understand before relying on it:
   legitimate users. Treat it as one layer, not a guarantee.
 * Blocking is country-level; it does not identify individuals.
 
+## Privacy scan
+
+```bash
+scripts/privacy_scan.sh ~/phb_live
+```
+
+Flags GitHub tokens, private keys, AWS keys, IMEI-like 15-digit numbers, MAC
+addresses, and hardcoded credentials. Run it before committing or sharing logs.
+
 ## Hardening
 
 * The mesh `/phb/push` endpoint is rate limited (`PHB_MESH_RATE`, default
