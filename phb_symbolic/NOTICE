@@ -1,0 +1,4 @@
+This package contains a bounded symbolic port derived from
+jvoidial/void-ai-apk (https://github.com/jvoidial/void-ai-apk),
+which is licensed GPL-2.0-or-later. See LICENSE in this directory.
+The surrounding repository keeps its own license.

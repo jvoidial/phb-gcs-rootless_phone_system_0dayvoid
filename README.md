@@ -20,6 +20,21 @@ pip install -r requirements.txt      # PyNaCl
   when present, Ed25519 fallback otherwise. `generate()`, `sign()`, `verify()`.
 * `phbsec/vault.py` — ChaCha20-Poly1305 container (`PHBV1`), scrypt-derived key,
   tar-based backup and restore.
+* `phb_symbolic/` — bounded vortex, geometry, boundary, and ritual command layer
+  shared with the other PHB repos.
+
+## Symbolic protocol
+
+Ritual names map to deterministic local actions. The layer does not claim
+physical, medical, magical, or supernatural effects.
+
+```bash
+python3 -m phb_symbolic describe
+python3 -m phb_symbolic vortex
+bash scripts/phb_symbolic.sh classify "quantum healing"
+```
+
+See [docs/SYMBOLIC_PROTOCOL.md](docs/SYMBOLIC_PROTOCOL.md).
 
 ## Vault
 
