@@ -80,6 +80,16 @@ scripts/privacy_scan.sh ~/phb_live
 Flags GitHub tokens, private keys, AWS keys, IMEI-like 15-digit numbers, MAC
 addresses, and hardcoded credentials. Run it before committing or sharing logs.
 
+## Compatibility
+
+```bash
+scripts/compat_scan.sh
+```
+
+Reports CPU arch, Termux/proot/root mode, and available tools. Root is detected
+only; the stack never runs `su` or changes system state. Core features work
+rootless on Termux native, proot Debian, and plain Linux.
+
 ## Hardening
 
 * The mesh `/phb/push` endpoint is rate limited (`PHB_MESH_RATE`, default
