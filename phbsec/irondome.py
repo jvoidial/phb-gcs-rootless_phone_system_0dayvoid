@@ -87,7 +87,37 @@ def rate_limited(ip: str) -> bool:
     while queue and queue[0] < now - RATE_WINDOW:
         queue.popleft()
     queue.append(now)
+    if len(_hits) > 4096:
+        _prune_hits()
     return len(queue) > RATE_LIMIT
+
+
+def _prune_hits() -> None:
+    cutoff = time.time() - RATE_WINDOW
+    with _lock:
+        for ip in list(_hits):
+            queue = _hits[ip]
+            while queue and queue[0] < cutoff:
+                queue.popleft()
+            if not queue:
+                del _hits[ip]
+
+
+def client_ip(request) -> str:
+    """Resolve the real client address, honoring X-Forwarded-For only from
+    explicitly trusted proxies (needed behind SSH tunnels)."""
+    peer = request.client.host if request.client else "unknown"
+    if os.environ.get("PHB_TRUST_PROXY", "").lower() in ("1", "true", "yes"):
+        allowed = {
+            p.strip()
+            for p in os.environ.get("PHB_TRUSTED_PROXIES", "127.0.0.1,::1").split(",")
+            if p.strip()
+        }
+        if peer in allowed:
+            forwarded = request.headers.get("x-forwarded-for", "")
+            if forwarded:
+                return forwarded.split(",")[0].strip()
+    return peer
 
 
 try:
@@ -98,7 +128,7 @@ try:
         """Reject blocked clients and auto-block request floods."""
 
         async def dispatch(self, request, call_next):
-            ip = request.client.host if request.client else "unknown"
+            ip = client_ip(request)
             if is_blocked(ip):
                 return JSONResponse({"error": "blocked", "ip": ip}, status_code=403)
             try:

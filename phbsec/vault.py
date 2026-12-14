@@ -89,15 +89,24 @@ def create_backup(out_path: str, paths: list[str] | None = None,
     return out_path
 
 
+def _safe_extract(tar: tarfile.TarFile, dest: str) -> None:
+    dest_abs = os.path.abspath(dest)
+    for member in tar.getmembers():
+        target = os.path.abspath(os.path.join(dest_abs, member.name))
+        if target != dest_abs and not target.startswith(dest_abs + os.sep):
+            raise ValueError(f"unsafe path in archive: {member.name}")
+    try:
+        tar.extractall(dest_abs, filter="data")
+    except TypeError:
+        tar.extractall(dest_abs)
+
+
 def restore_backup(in_path: str, dest: str = ".", phrase: bytes | None = None) -> str:
     with open(in_path, "rb") as fh:
         data = decrypt_bytes(fh.read(), phrase)
     os.makedirs(dest, exist_ok=True)
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-        try:
-            tar.extractall(dest, filter="data")
-        except TypeError:
-            tar.extractall(dest)
+        _safe_extract(tar, dest)
     return dest
 
 

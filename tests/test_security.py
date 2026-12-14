@@ -1,4 +1,6 @@
+import io
 import os
+import tarfile
 import tempfile
 import unittest
 
@@ -66,6 +68,45 @@ class VaultTests(unittest.TestCase):
             out = os.path.join(dst, "restored")
             vault.restore_backup(archive, out, phrase=b"k")
             self.assertTrue(os.path.exists(os.path.join(out, os.path.basename(src), "network_state.json")))
+
+    def test_rejects_path_traversal(self):
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            info = tarfile.TarInfo("../evil.txt")
+            info.size = 1
+            tar.addfile(info, io.BytesIO(b"x"))
+        blob = vault.encrypt_bytes(buf.getvalue(), phrase=b"k")
+        with tempfile.TemporaryDirectory() as d:
+            archive = os.path.join(d, "evil.pmlq")
+            with open(archive, "wb") as fh:
+                fh.write(blob)
+            with self.assertRaises(ValueError):
+                vault.restore_backup(archive, os.path.join(d, "out"), phrase=b"k")
+
+
+class ProxyTests(unittest.TestCase):
+    class _Req:
+        def __init__(self, host, headers):
+            self.client = type("C", (), {"host": host})
+            self.headers = headers
+
+    def tearDown(self):
+        os.environ.pop("PHB_TRUST_PROXY", None)
+        os.environ.pop("PHB_TRUSTED_PROXIES", None)
+
+    def test_ignores_forwarded_for_by_default(self):
+        req = self._Req("127.0.0.1", {"x-forwarded-for": "8.8.8.8"})
+        self.assertEqual(irondome.client_ip(req), "127.0.0.1")
+
+    def test_honors_forwarded_for_from_trusted_proxy(self):
+        os.environ["PHB_TRUST_PROXY"] = "1"
+        req = self._Req("127.0.0.1", {"x-forwarded-for": "8.8.8.8, 10.0.0.1"})
+        self.assertEqual(irondome.client_ip(req), "8.8.8.8")
+
+    def test_ignores_forwarded_for_from_untrusted_peer(self):
+        os.environ["PHB_TRUST_PROXY"] = "1"
+        req = self._Req("203.0.113.5", {"x-forwarded-for": "8.8.8.8"})
+        self.assertEqual(irondome.client_ip(req), "203.0.113.5")
 
 
 class IdentityTests(unittest.TestCase):

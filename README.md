@@ -57,6 +57,12 @@ scripts/fetch_geoip.sh RU IR          # download IPv4 ranges to ~/.phb/state/geo
 PHB_GEO_BLOCK=1 PHB_GEO_BLOCK_COUNTRIES=RU,IR uvicorn main:app --port 8000
 ```
 
+The bundled PM2 ecosystem already enables RU and IR and sets
+`PHB_TRUST_PROXY=1`, so when the API runs behind the localhost.run tunnel the
+real client IP is taken from `X-Forwarded-For` (only from the trusted proxy
+`127.0.0.1`/`::1`). Without that, every tunneled request looks like loopback and
+country filtering cannot work.
+
 Limits to understand before relying on it:
 
 * It is **range-based**, not a live GeoIP lookup. It only knows the lists you
@@ -64,6 +70,13 @@ Limits to understand before relying on it:
 * **VPNs and proxies bypass it**, and shared or mis-mapped ranges can block
   legitimate users. Treat it as one layer, not a guarantee.
 * Blocking is country-level; it does not identify individuals.
+
+## Hardening
+
+* The mesh `/phb/push` endpoint is rate limited (`PHB_MESH_RATE`, default
+  240 requests/minute/IP) and caps bodies at 1 MB.
+* Vault restore rejects archive members that would escape the target directory.
+* Rate-limit state is pruned so it cannot grow without bound.
 
 ## Capability notes
 
