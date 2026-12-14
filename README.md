@@ -53,7 +53,7 @@ Blocks client IPs by country at the API middleware. Lists are plain CIDR files,
 so you control exactly what is blocked.
 
 ```bash
-bash scripts/fetch_geoip.sh RU IR        # writes ~/.phb/state/geoip/{ru,ir}.txt
+bash scripts/fetch_geoip.sh RU IR        # IPv4 + IPv6 ranges to ~/.phb/state/geoip
 export PHB_GEO_BLOCK=1
 export PHB_GEO_BLOCK_COUNTRIES=RU,IR
 ```

@@ -12,8 +12,8 @@ import tempfile
 
 from . import capabilities, environment, geoip, irondome, pqid, vault
 
-RU_SAMPLES = ["5.8.0.1", "95.24.1.1", "77.88.1.1"]
-IR_SAMPLES = ["2.144.0.1", "5.22.0.1", "78.38.0.1"]
+RU_SAMPLES = ["5.8.0.1", "95.24.1.1", "77.88.1.1", "2a00:1fa0::1"]
+IR_SAMPLES = ["2.144.0.1", "5.22.0.1", "78.38.0.1", "2a01:5ec0::1"]
 ALLOWED_SAMPLES = ["8.8.8.8", "1.1.1.1"]
 
 
@@ -45,9 +45,9 @@ def run() -> dict:
         geo_dir = os.path.join(tmp, "geo")
         os.makedirs(geo_dir)
         with open(os.path.join(geo_dir, "ru.txt"), "w", encoding="utf-8") as fh:
-            fh.write("5.8.0.0/16\n95.24.0.0/13\n77.88.0.0/18\n")
+            fh.write("5.8.0.0/16\n95.24.0.0/13\n77.88.0.0/18\n2a00:1fa0::/29\n")
         with open(os.path.join(geo_dir, "ir.txt"), "w", encoding="utf-8") as fh:
-            fh.write("2.144.0.0/14\n5.22.0.0/16\n78.38.0.0/15\n")
+            fh.write("2.144.0.0/14\n5.22.0.0/16\n78.38.0.0/15\n2a01:5ec0::/32\n")
 
         saved = _set({
             "PHB_GEO_BLOCK": "1",

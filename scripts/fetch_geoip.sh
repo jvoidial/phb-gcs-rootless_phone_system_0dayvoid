@@ -9,10 +9,21 @@ mkdir -p "$DIR"
 
 for cc in $COUNTRIES; do
   lc="$(printf '%s' "$cc" | tr 'A-Z' 'a-z')"
-  url="https://www.ipdeny.com/ipblocks/data/aggregated/${lc}-aggregated.zone"
-  if curl -fsSL "$url" -o "$DIR/${lc}.txt"; then
-    echo "fetched $cc ($(wc -l < "$DIR/${lc}.txt" | tr -d ' ') ranges)"
+  tmp="$DIR/${lc}.txt.tmp"
+  : > "$tmp"
+  ok=0
+  for url in \
+    "https://www.ipdeny.com/ipblocks/data/aggregated/${lc}-aggregated.zone" \
+    "https://www.ipdeny.com/ipv6/ipaddresses/aggregated/${lc}-aggregated.zone"; do
+    if curl -fsSL "$url" >> "$tmp"; then
+      ok=1
+    fi
+  done
+  if [ "$ok" -eq 1 ] && [ -s "$tmp" ]; then
+    mv "$tmp" "$DIR/${lc}.txt"
+    echo "fetched $cc ($(wc -l < "$DIR/${lc}.txt" | tr -d ' ') ranges, IPv4+IPv6)"
   else
+    rm -f "$tmp"
     echo "failed $cc"
   fi
 done
