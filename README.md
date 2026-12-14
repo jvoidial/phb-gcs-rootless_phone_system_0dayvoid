@@ -47,6 +47,24 @@ Requires a local IPFS daemon (`ipfs daemon`) reachable at `PHB_IPFS_API`
 (default `http://127.0.0.1:5001`). The CID is written to
 `~/.phb/state/deaddrop.json` so the node can be restored on another device.
 
+## Geo-blocking (optional)
+
+Iron Dome can reject requests from selected countries by matching the client IP
+against country CIDR lists.
+
+```bash
+scripts/fetch_geoip.sh RU IR          # download IPv4 ranges to ~/.phb/state/geoip
+PHB_GEO_BLOCK=1 PHB_GEO_BLOCK_COUNTRIES=RU,IR uvicorn main:app --port 8000
+```
+
+Limits to understand before relying on it:
+
+* It is **range-based**, not a live GeoIP lookup. It only knows the lists you
+  fetched and they drift, so refresh them regularly.
+* **VPNs and proxies bypass it**, and shared or mis-mapped ranges can block
+  legitimate users. Treat it as one layer, not a guarantee.
+* Blocking is country-level; it does not identify individuals.
+
 ## Capability notes
 
 * Ed25519 identity and the ChaCha20 vault are pure Python + PyNaCl and run on

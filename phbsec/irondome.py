@@ -101,6 +101,13 @@ try:
             ip = request.client.host if request.client else "unknown"
             if is_blocked(ip):
                 return JSONResponse({"error": "blocked", "ip": ip}, status_code=403)
+            try:
+                from . import geoip
+
+                if geoip.is_geo_blocked(ip):
+                    return JSONResponse({"error": "geo_blocked", "ip": ip}, status_code=403)
+            except Exception:
+                pass
             if rate_limited(ip):
                 block_ip(ip, "rate-limit")
                 return JSONResponse({"error": "rate_limited", "ip": ip}, status_code=429)
